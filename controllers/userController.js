@@ -138,7 +138,13 @@ const login = async(req,res)=>{
         //user is authenticated, create token
         let payload = {user:email,role:user.role}
         const token = generateToken(payload)
-        res.cookie("token", token)
+        // res.cookie("token", token)
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            maxAge: 24 * 60 * 60 * 1000
+            });
         res.status(200).json({message:"Login successful"})
 
     } catch (error) {
